@@ -1,8 +1,10 @@
 # local development targets
 
+FUZZ_PKG ?= ./internal/server
+
 .PHONY: test
 test: mod-tidy generate
-	go test -v ./...
+	CGO_ENABLED=1 go test -race -v ./...
 
 .PHONY: mod-tidy
 mod-tidy:
@@ -22,7 +24,7 @@ lint:
 
 .PHONY: fuzz
 fuzz: mod-tidy generate
-	go test -fuzz='^Fuzz' -fuzztime=10s -v ./internal/server
+	go test -fuzz='^Fuzz' -fuzztime=10s -v $(FUZZ_PKG)
 
 .PHONY: cover
 cover: mod-tidy generate

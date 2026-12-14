@@ -61,10 +61,14 @@ Then customize the code for your repository:
         * if you only have one binary: delete references to `another-binary`
     * update `.goreleaser.yaml` to build `cmd/$YOUR_COMMAND`
         * if you only have one binary: delete the YAML anchor and references to `another-binary`
+    * update `internal/cli/cli.go`:
+        * set `envPrefix` to your project's environment variable prefix
+        * for subcommand CLIs with a default command, keep `cmd,default='withargs'` (avoid `default=1`, which rejects root-level flags without naming the subcommand); for single-command CLIs without subcommands, embed the command struct directly in `CLI`
+    * if you remove or rename `internal/server`, update `FUZZ_PKG` in `Makefile`
     * if you don't need docker images:
         1. edit `.goreleaser.yaml` and delete `dockers_v2`
-        1. edit `.github/workflows/build.yaml` and delete the `build-image` job.
-        1. edit `.github/workflows/release.yaml` and delete the ghcr login, and image attestation steps.
+        1. edit `.github/workflows/build.yaml` and delete the `build-image` job as well as the `tar up binaries` and `actions/upload-artifact` steps in `build-snapshot`
+        1. edit `.github/workflows/release.yaml` and remove `packages: write`, `docker/setup-buildx-action` (only needed for container image SBOMs, not archive SBOMs), the ghcr login step, and the image attestation step
         1. delete `Dockerfile`
     * update the links at the top of `README.md`
     * update the contact email in `SECURITY.md`

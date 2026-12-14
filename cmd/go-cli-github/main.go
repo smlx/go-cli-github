@@ -3,36 +3,31 @@ package main
 
 import (
 	"context"
+	"fmt"
 	"os"
-	"os/signal"
-	"syscall"
 
-	"github.com/alecthomas/kong"
+	"github.com/smlx/go-cli-github/internal/cli"
 )
 
-// CLI represents the command-line interface.
-type CLI struct {
-	Version kong.VersionFlag `kong:"help='Print version information'"`
-	Serve   ServeCmd         `kong:"cmd,default=1,help='(default) Example serve command'"`
-}
-
 func main() {
-	ctx, stop := signal.NotifyContext(
-		context.Background(), os.Interrupt, syscall.SIGTERM)
-	defer stop()
 	verJSON, err := formatVersionJSON()
 	if err != nil {
-		panic(err)
+		// Stderr write errors cannot be handled further before exiting.
+		_, _ = fmt.Fprintln(os.Stderr, err)
+		os.Exit(1)
 	}
-	// parse CLI config
-	cli := CLI{}
-	kctx := kong.Parse(&cli,
-		kong.UsageOnError(),
-		kong.BindFor(ctx),
-		kong.Vars{
-			"version": verJSON,
-		},
+	err = cli.Run(
+		context.Background(),
+		os.Args[1:],
+		os.Getenv,
+		os.Stdout,
+		os.Stderr,
+		os.Exit,
+		verJSON,
 	)
-	// execute CLI
-	kctx.FatalIfErrorf(kctx.Run())
+	if err != nil {
+		// Stderr write errors cannot be handled further before exiting.
+		_, _ = fmt.Fprintln(os.Stderr, err)
+		os.Exit(1)
+	}
 }
