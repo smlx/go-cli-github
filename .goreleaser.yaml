@@ -1,9 +1,8 @@
 version: 2
 builds:
-- &buildDefinition
-  id: go-cli-github
-  binary: go-cli-github
-  main: ./cmd/go-cli-github
+- id: default
+  binary: "{{ .ProjectName }}"
+  main: "./cmd/{{ .ProjectName }}"
   ldflags:
   - >
     -s -w
@@ -19,10 +18,6 @@ builds:
   goarch:
   - amd64
   - arm64
-- <<: *buildDefinition
-  id: another-binary
-  binary: another-binary
-  main: ./cmd/another-binary
 
 checksum:
   name_template: checksums.txt
@@ -34,23 +29,13 @@ changelog:
   use: github-native
 
 dockers_v2:
-- id: go-cli-github
+- id: default
   ids:
-  - go-cli-github
+  - default
   images:
-  - "ghcr.io/{{ .Env.GITHUB_REPOSITORY }}/go-cli-github"
+  - "ghcr.io/{{ .Env.GITHUB_REPOSITORY }}/{{ .ProjectName }}"
   tags:
   - "v{{ .Version }}"
   - latest
   build_args:
-    BINARY: go-cli-github
-- id: another-binary
-  ids:
-  - another-binary
-  images:
-  - "ghcr.io/{{ .Env.GITHUB_REPOSITORY }}/another-binary"
-  tags:
-  - "v{{ .Version }}"
-  - latest
-  build_args:
-    BINARY: another-binary
+    BINARY: "{{ .ProjectName }}"

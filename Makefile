@@ -1,7 +1,5 @@
 # local development targets
 
-FUZZ_PKG ?= ./internal/server
-
 .PHONY: test
 test: mod-tidy generate
 	CGO_ENABLED=1 go test -race -v ./...
@@ -24,7 +22,10 @@ lint:
 
 .PHONY: fuzz
 fuzz: mod-tidy generate
-	go test -fuzz='^Fuzz' -fuzztime=10s -v $(FUZZ_PKG)
+	@pkgs=$$(go test -list='^Fuzz' ./... 2>/dev/null | awk '/^Fuzz/{f=1} /^ok/{if(f) print $$2; f=0}'); \
+	for pkg in $$pkgs; do \
+		go test -fuzz='^Fuzz' -fuzztime=10s -v "$$pkg" || exit 1; \
+	done
 
 .PHONY: cover
 cover: mod-tidy generate
